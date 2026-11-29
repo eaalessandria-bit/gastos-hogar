@@ -443,4 +443,1372 @@ service cloud.firestore {
           <div class="flex items-center gap-2">
             <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Agrupar gráficos por:</span>
             <div class="inline-flex rounded-xl bg-slate-100 p-1">
-              <button data-group="category" class="chart-group-btn px-3.5 py-1.5 rounded-lg text-xs font-
+              <button data-group="category" class="chart-group-btn px-3.5 py-1.5 rounded-lg text-xs font-bold bg-white text-indigo-700 shadow-sm transition">
+                Por Categoría
+              </button>
+              <button data-group="item" class="chart-group-btn px-3.5 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition">
+                Por Ítem Detallado
+              </button>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-2">
+            <label for="chart-category-subfilter" class="text-xs font-semibold text-slate-500">Filtrar categoría:</label>
+            <select id="chart-category-subfilter" class="rounded-xl border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 outline-none focus:ring-2 focus:ring-indigo-500">
+              <option value="ALL">Todas las categorías</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Contenedor de Gráficos: Torta y Barras -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <!-- Gráfico de Torta -->
+          <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm">
+            <h3 class="text-base font-bold text-slate-900 mb-1">Distribución Porcentual (Torta)</h3>
+            <p class="text-xs text-slate-500 mb-4">Porcentaje que representa cada rubro sobre el gasto total del período</p>
+            <div class="relative h-72 sm:h-80 w-full">
+              <canvas id="pie-chart"></canvas>
+            </div>
+          </div>
+
+          <!-- Gráfico de Barras -->
+          <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm">
+            <h3 class="text-base font-bold text-slate-900 mb-1">Comparativa de Montos (Barras)</h3>
+            <p class="text-xs text-slate-500 mb-4">Importe acumulado en pesos ($) ordenado de mayor a menor</p>
+            <div class="relative h-72 sm:h-80 w-full">
+              <canvas id="bar-chart"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tabla de Desglose Porcentual Detallado -->
+        <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+            <div>
+              <h3 class="text-base font-bold text-slate-900">Desglose por Ítem y Porcentaje del Total</h3>
+              <p class="text-xs text-slate-500">No incluye movimientos de cancelación entre Ariel y Gabriela para reflejar el consumo real</p>
+            </div>
+            <span id="breakdown-total-badge" class="px-3 py-1 rounded-full bg-indigo-50 text-indigo-700 font-bold text-xs">Total: $0</span>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="border-b border-slate-200 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                  <th class="py-3 px-3">Categoría</th>
+                  <th class="py-3 px-3">Ítem</th>
+                  <th class="py-3 px-3 text-center">Cant.</th>
+                  <th class="py-3 px-3 text-right">Monto Total</th>
+                  <th class="py-3 px-3 text-right">% del Total</th>
+                  <th class="py-3 px-3 w-36 hidden sm:table-cell">Proporción</th>
+                </tr>
+              </thead>
+              <tbody id="breakdown-table-body" class="divide-y divide-slate-100 text-sm"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================= -->
+      <!-- PESTAÑA 3: HISTÓRICO COMPLETO Y EXPORTACIÓN                       -->
+      <!-- ================================================================= -->
+      <section id="tab-historico" class="tab-panel hidden bg-white rounded-2xl p-6 border border-slate-200 shadow-sm space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <h2 class="text-lg font-bold text-slate-900">Histórico de Gastos y Cancelaciones</h2>
+            <p class="text-xs text-slate-500">Consultá, filtrá, editá o descargá todos los registros guardados</p>
+          </div>
+          <button id="export-csv-btn" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm transition flex items-center gap-2">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+            Exportar Excel / CSV
+          </button>
+        </div>
+
+        <!-- Filtros del Histórico -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 bg-slate-50 p-4 rounded-xl border border-slate-200/80">
+          <div>
+            <label class="block text-[11px] font-bold uppercase text-slate-500 mb-1">Buscar descripción</label>
+            <input type="text" id="filter-search" placeholder="Ej: Pastilla, Expensas..." class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold uppercase text-slate-500 mb-1">Persona</label>
+            <select id="filter-payer" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-indigo-500">
+              <option value="ALL">Ariel y Gabriela</option>
+              <option value="Ariel">Solo Ariel</option>
+              <option value="Gabriela">Solo Gabriela</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold uppercase text-slate-500 mb-1">Categoría</label>
+            <select id="filter-category" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-indigo-500">
+              <option value="ALL">Todas las categorías</option>
+              <option value="CANCELACION">Cancelaciones de saldo</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold uppercase text-slate-500 mb-1">Ítem</label>
+            <select id="filter-item" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-indigo-500">
+              <option value="ALL">Todos los ítems</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Tabla Completa del Histórico -->
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="border-b border-slate-200 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                <th class="py-3 px-3">Fecha</th>
+                <th class="py-3 px-3">Pagó</th>
+                <th class="py-3 px-3">Categoría / Ítem</th>
+                <th class="py-3 px-3">Qué se gastó</th>
+                <th class="py-3 px-3 text-right">Importe</th>
+                <th class="py-3 px-3 text-right">Acciones</th>
+              </tr>
+            </thead>
+            <tbody id="history-table-body" class="divide-y divide-slate-100 text-sm"></tbody>
+          </table>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- LÓGICA DE LA APLICACIÓN (FIREBASE + MODO LOCAL + CÁLCULOS + GRÁFICOS) -->
+  <!-- ===================================================================== -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import {
+      getAuth,
+      GoogleAuthProvider,
+      signInWithPopup,
+      signOut,
+      onAuthStateChanged
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import {
+      getFirestore,
+      collection,
+      addDoc,
+      updateDoc,
+      deleteDoc,
+      doc,
+      onSnapshot,
+      serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    // =========================================================================
+    // 1. ESTRUCTURA DE CATEGORÍAS E ÍTEMS DEFINIDA POR ARIEL Y GABRIELA
+    // =========================================================================
+    const CATEGORIES_DATA = {
+      "Casa": [
+        "Expensas",
+        "Metrogas",
+        "Edesur",
+        "ABL",
+        "Mantenimiento",
+        "Otros",
+        "Suministros del Hogar"
+      ],
+      "Mascotas": [
+        "Guardería mascota",
+        "Farmacia mascota",
+        "Veterinario",
+        "Otros"
+      ],
+      "Comidas Bebidas": [
+        "Alimentos",
+        "Delivery",
+        "Restaurantes",
+        "Otros",
+        "Sodastream"
+      ],
+      "Entretenimientos": [
+        "Netflix",
+        "Disney",
+        "Flow",
+        "Prime Video",
+        "Paramount"
+      ],
+      "Transporte": [
+        "Combustible",
+        "Peajes",
+        "Mecánico",
+        "Estacionamiento",
+        "Uber",
+        "Cabify",
+        "Seguro AG",
+        "Seguro ORY",
+        "Otros"
+      ],
+      "Varios": [
+        "Facultad Sofía",
+        "Gastos Médicos",
+        "Farmacia",
+        "Otros",
+        "Regalos"
+      ]
+    };
+
+    const CATEGORY_COLORS = {
+      "Casa": "#4f46e5",
+      "Mascotas": "#f59e0b",
+      "Comidas Bebidas": "#10b981",
+      "Entretenimientos": "#ec4899",
+      "Transporte": "#0ea5e9",
+      "Varios": "#8b5cf6"
+    };
+
+    const PALETTE = [
+      "#4f46e5", "#10b981", "#f59e0b", "#ec4899", "#0ea5e9", "#8b5cf6",
+      "#ef4444", "#14b8a6", "#f97316", "#6366f1", "#84cc16", "#d946ef",
+      "#06b6d4", "#eab308", "#3b82f6", "#a855f7", "#22c55e", "#f43f5e"
+    ];
+
+    // =========================================================================
+    // 2. ESTADO GLOBAL DE LA APLICACIÓN
+    // =========================================================================
+    let expenses = [];
+    let currentUser = null;
+    let useFirebase = false;
+    let db = null;
+    let auth = null;
+    let unsubscribeSnapshot = null;
+
+    let chartGrouping = "category";
+    let pieChartInstance = null;
+    let barChartInstance = null;
+
+    const hasCustomFirebase = Boolean(
+      USER_FIREBASE_CONFIG &&
+      USER_FIREBASE_CONFIG.apiKey &&
+      USER_FIREBASE_CONFIG.projectId
+    );
+
+    if (hasCustomFirebase) {
+      try {
+        const app = initializeApp(USER_FIREBASE_CONFIG);
+        auth = getAuth(app);
+        db = getFirestore(app);
+        useFirebase = true;
+      } catch (err) {
+        console.error("Error inicializando Firebase:", err);
+      }
+    }
+
+    // =========================================================================
+    // 3. UTILIDADES DE INTERFAZ (TOASTS, MODALES, FORMATEO)
+    // =========================================================================
+    function showToast(message, type = "success") {
+      const container = document.getElementById("toast-container");
+      const toast = document.createElement("div");
+      const colors = type === "error"
+        ? "bg-rose-600 text-white"
+        : type === "info"
+        ? "bg-slate-800 text-white"
+        : "bg-emerald-600 text-white";
+
+      toast.className = `${colors} pointer-events-auto px-4 py-3 rounded-xl shadow-lg text-sm font-medium flex items-center justify-between gap-3 transform transition-all duration-300 translate-y-2 opacity-0`;
+      toast.innerHTML = `<span>${message}</span>`;
+      container.appendChild(toast);
+
+      requestAnimationFrame(() => {
+        toast.classList.remove("translate-y-2", "opacity-0");
+      });
+
+      setTimeout(() => {
+        toast.classList.add("opacity-0", "translate-y-2");
+        setTimeout(() => toast.remove(), 300);
+      }, 3200);
+    }
+
+    function showConfirm({ title, message, okText = "Confirmar", isDanger = false }) {
+      return new Promise((resolve) => {
+        const modal = document.getElementById("confirm-modal");
+        const titleEl = document.getElementById("confirm-title");
+        const msgEl = document.getElementById("confirm-message");
+        const okBtn = document.getElementById("confirm-ok-btn");
+        const cancelBtn = document.getElementById("confirm-cancel-btn");
+
+        titleEl.textContent = title;
+        msgEl.textContent = message;
+        okBtn.textContent = okText;
+        okBtn.className = isDanger
+          ? "px-5 py-2.5 rounded-xl text-sm font-semibold text-white bg-rose-600 hover:bg-rose-700 shadow-sm transition"
+          : "px-5 py-2.5 rounded-xl text-sm font-semibold text-white bg-indigo-600 hover:bg-indigo-700 shadow-sm transition";
+
+        modal.classList.remove("hidden");
+        modal.classList.add("flex");
+
+        const cleanup = (result) => {
+          modal.classList.add("hidden");
+          modal.classList.remove("flex");
+          okBtn.removeEventListener("click", onOk);
+          cancelBtn.removeEventListener("click", onCancel);
+          resolve(result);
+        };
+
+        const onOk = () => cleanup(true);
+        const onCancel = () => cleanup(false);
+
+        okBtn.addEventListener("click", onOk);
+        cancelBtn.addEventListener("click", onCancel);
+      });
+    }
+
+    function formatCurrency(num) {
+      const value = Number(num) || 0;
+      return new Intl.NumberFormat("es-AR", {
+        style: "currency",
+        currency: "ARS",
+        minimumFractionDigits: value % 1 === 0 ? 0 : 2,
+        maximumFractionDigits: 2
+      }).format(value);
+    }
+
+    function formatDateAR(isoDate) {
+      if (!isoDate) return "";
+      const [y, m, d] = isoDate.split("-");
+      return `${d}/${m}/${y}`;
+    }
+
+    function getTodayISO() {
+      const now = new Date();
+      const offset = now.getTimezoneOffset();
+      const local = new Date(now.getTime() - offset * 60000);
+      return local.toISOString().split("T")[0];
+    }
+
+    // =========================================================================
+    // 4. INICIALIZACIÓN DE SELECTORES DINÁMICOS DE CATEGORÍAS E ÍTEMS
+    // =========================================================================
+    function populateCategorySelect(selectEl, includeAll = false, includeCancel = false) {
+      selectEl.innerHTML = "";
+      if (includeAll) {
+        const opt = document.createElement("option");
+        opt.value = "ALL";
+        opt.textContent = "Todas las categorías";
+        selectEl.appendChild(opt);
+      }
+      if (includeCancel) {
+        const opt = document.createElement("option");
+        opt.value = "CANCELACION";
+        opt.textContent = "Cancelaciones de saldo";
+        selectEl.appendChild(opt);
+      }
+      Object.keys(CATEGORIES_DATA).forEach((cat) => {
+        const opt = document.createElement("option");
+        opt.value = cat;
+        opt.textContent = cat;
+        selectEl.appendChild(opt);
+      });
+    }
+
+    function populateItemSelect(itemSelectEl, categoryValue, includeAll = false) {
+      itemSelectEl.innerHTML = "";
+      if (includeAll) {
+        const opt = document.createElement("option");
+        opt.value = "ALL";
+        opt.textContent = "Todos los ítems";
+        itemSelectEl.appendChild(opt);
+      }
+      if (categoryValue === "ALL") {
+        Object.values(CATEGORIES_DATA).flat().forEach((item) => {
+          const opt = document.createElement("option");
+          opt.value = item;
+          opt.textContent = item;
+          itemSelectEl.appendChild(opt);
+        });
+        return;
+      }
+      const items = CATEGORIES_DATA[categoryValue] || [];
+      items.forEach((item) => {
+        const opt = document.createElement("option");
+        opt.value = item;
+        opt.textContent = item;
+        itemSelectEl.appendChild(opt);
+      });
+    }
+
+    function initSelectors() {
+      const catInput = document.getElementById("input-category");
+      const itemInput = document.getElementById("input-item");
+      populateCategorySelect(catInput);
+      populateItemSelect(itemInput, catInput.value);
+      catInput.addEventListener("change", () => {
+        populateItemSelect(itemInput, catInput.value);
+      });
+
+      const editCat = document.getElementById("edit-category");
+      const editItem = document.getElementById("edit-item");
+      populateCategorySelect(editCat);
+      populateItemSelect(editItem, editCat.value);
+      editCat.addEventListener("change", () => {
+        populateItemSelect(editItem, editCat.value);
+      });
+
+      const chartSubfilter = document.getElementById("chart-category-subfilter");
+      populateCategorySelect(chartSubfilter, true, false);
+      chartSubfilter.addEventListener("change", () => renderChartsAndBreakdown());
+
+      const filterCat = document.getElementById("filter-category");
+      const filterItem = document.getElementById("filter-item");
+      populateCategorySelect(filterCat, true, true);
+      populateItemSelect(filterItem, "ALL", true);
+      filterCat.addEventListener("change", () => {
+        populateItemSelect(filterItem, filterCat.value, true);
+        renderHistoryTable();
+      });
+
+      document.getElementById("input-date").value = getTodayISO();
+    }
+
+    // =========================================================================
+    // 5. PERSISTENCIA DE DATOS (FIRESTORE EN LA NUBE O SESIÓN LOCAL)
+    // =========================================================================
+    const MEMORY_FALLBACK_KEY = "gastos_hogar_ariel_gabriela_v1";
+
+    function loadDemoData() {
+      try {
+        const raw = window.localStorage ? window.localStorage.getItem(MEMORY_FALLBACK_KEY) : null;
+        if (raw) {
+          expenses = JSON.parse(raw);
+          return;
+        }
+      } catch (_) {}
+      const today = getTodayISO();
+      expenses = [
+        {
+          id: "demo-1",
+          type: "expense",
+          payer: "Ariel",
+          category: "Comidas Bebidas",
+          item: "Alimentos",
+          description: "Compra semanal supermercado (ejemplo)",
+          date: today,
+          amount: 100
+        },
+        {
+          id: "demo-2",
+          type: "expense",
+          payer: "Gabriela",
+          category: "Mascotas",
+          item: "Farmacia mascota",
+          description: "Pastilla mensual + pipeta (ejemplo)",
+          date: today,
+          amount: 200
+        }
+      ];
+      saveDemoData();
+    }
+
+    function saveDemoData() {
+      try {
+        if (window.localStorage) {
+          window.localStorage.setItem(MEMORY_FALLBACK_KEY, JSON.stringify(expenses));
+        }
+      } catch (_) {}
+    }
+
+    function startDataSync() {
+      if (useFirebase && db) {
+        const colRef = collection(db, "gastos_hogar");
+        unsubscribeSnapshot = onSnapshot(
+          colRef,
+          (snapshot) => {
+            expenses = snapshot.docs.map((d) => ({
+              id: d.id,
+              ...d.data()
+            }));
+            refreshAllViews();
+          },
+          (error) => {
+            console.error("Error leyendo Firestore:", error);
+            showToast("Error de permisos o conexión con la base de datos.", "error");
+          }
+        );
+      } else {
+        loadDemoData();
+        refreshAllViews();
+      }
+    }
+
+    async function createRecord(record) {
+      if (useFirebase && db) {
+        await addDoc(collection(db, "gastos_hogar"), {
+          ...record,
+          createdAt: serverTimestamp(),
+          createdByEmail: currentUser?.email || ""
+        });
+      } else {
+        expenses.push({
+          ...record,
+          id: "local-" + Date.now() + "-" + Math.random().toString(36).slice(2, 6)
+        });
+        saveDemoData();
+        refreshAllViews();
+      }
+    }
+
+    async function updateRecord(id, updatedFields) {
+      if (useFirebase && db) {
+        await updateDoc(doc(db, "gastos_hogar", id), updatedFields);
+      } else {
+        const idx = expenses.findIndex((e) => e.id === id);
+        if (idx !== -1) {
+          expenses[idx] = { ...expenses[idx], ...updatedFields };
+          saveDemoData();
+          refreshAllViews();
+        }
+      }
+    }
+
+    async function deleteRecord(id) {
+      if (useFirebase && db) {
+        await deleteDoc(doc(db, "gastos_hogar", id));
+      } else {
+        expenses = expenses.filter((e) => e.id !== id);
+        saveDemoData();
+        refreshAllViews();
+      }
+    }
+
+    // =========================================================================
+    // 6. CÁLCULO AUTOMÁTICO DE SALDOS 50/50 Y CANCELACIONES
+    // =========================================================================
+    function calculateNetBalance() {
+      let arielPaidExpenses = 0;
+      let gabrielaPaidExpenses = 0;
+      let arielToGabrielaTransfers = 0;
+      let gabrielaToArielTransfers = 0;
+
+      expenses.forEach((mov) => {
+        const amt = Number(mov.amount) || 0;
+        if (mov.type === "settlement") {
+          if (mov.payer === "Ariel") {
+            arielToGabrielaTransfers += amt;
+          } else if (mov.payer === "Gabriela") {
+            gabrielaToArielTransfers += amt;
+          }
+        } else {
+          if (mov.payer === "Ariel") {
+            arielPaidExpenses += amt;
+          } else if (mov.payer === "Gabriela") {
+            gabrielaPaidExpenses += amt;
+          }
+        }
+      });
+
+      const totalRealExpenses = arielPaidExpenses + gabrielaPaidExpenses;
+      const halfShare = totalRealExpenses / 2;
+
+      const rawDiffArielOwes = halfShare - arielPaidExpenses;
+      const netArielOwes = rawDiffArielOwes - arielToGabrielaTransfers + gabrielaToArielTransfers;
+
+      return {
+        arielPaidExpenses,
+        gabrielaPaidExpenses,
+        totalRealExpenses,
+        halfShare,
+        netArielOwes
+      };
+    }
+
+    function updateBalanceUI() {
+      const { netArielOwes } = calculateNetBalance();
+      const headline = document.getElementById("balance-headline");
+      const subtext = document.getElementById("balance-subtext");
+      const settleBtn = document.getElementById("settle-account-btn");
+
+      if (Math.abs(netArielOwes) < 0.01) {
+        headline.textContent = "Cuentas al día ($0)";
+        subtext.textContent = "No hay deudas pendientes entre Ariel y Gabriela.";
+        settleBtn.disabled = true;
+      } else if (netArielOwes > 0) {
+        const owed = Math.round(netArielOwes * 100) / 100;
+        headline.textContent = `Ariel le debe ${formatCurrency(owed)} a Gabriela`;
+        subtext.textContent = `Para dejar la cuenta en cero, Ariel debe transferir ${formatCurrency(owed)} a Gabriela.`;
+        settleBtn.disabled = false;
+      } else {
+        const owed = Math.round(Math.abs(netArielOwes) * 100) / 100;
+        headline.textContent = `Gabriela le debe ${formatCurrency(owed)} a Ariel`;
+        subtext.textContent = `Para dejar la cuenta en cero, Gabriela debe transferir ${formatCurrency(owed)} a Ariel.`;
+        settleBtn.disabled = false;
+      }
+    }
+
+    // =========================================================================
+    // 7. FILTRO DE PERÍODOS (MES / AÑO / HISTÓRICO COMPLETO)
+    // =========================================================================
+    function updatePeriodOptions() {
+      const select = document.getElementById("period-filter");
+      const currentVal = select.value || "ALL";
+      const monthsSet = new Set();
+
+      expenses.forEach((e) => {
+        if (e.date && e.date.length >= 7) {
+          monthsSet.add(e.date.slice(0, 7));
+        }
+      });
+
+      const sortedMonths = Array.from(monthsSet).sort().reverse();
+      const monthNames = [
+        "Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio",
+        "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre"
+      ];
+
+      select.innerHTML = `<option value="ALL">Todo el histórico</option>`;
+      sortedMonths.forEach((ym) => {
+        const [y, m] = ym.split("-");
+        const label = `${monthNames[parseInt(m, 10) - 1]} ${y}`;
+        const opt = document.createElement("option");
+        opt.value = ym;
+        opt.textContent = label;
+        select.appendChild(opt);
+      });
+
+      if (Array.from(select.options).some((o) => o.value === currentVal)) {
+        select.value = currentVal;
+      } else {
+        select.value = "ALL";
+      }
+    }
+
+    function getFilteredByPeriod() {
+      const period = document.getElementById("period-filter").value;
+      if (period === "ALL") return [...expenses];
+      return expenses.filter((e) => e.date && e.date.startsWith(period));
+    }
+
+    function updatePeriodSummaryCards() {
+      const periodMovements = getFilteredByPeriod();
+      let arielPeriod = 0;
+      let gabrielaPeriod = 0;
+
+      periodMovements.forEach((m) => {
+        if (m.type !== "settlement") {
+          const amt = Number(m.amount) || 0;
+          if (m.payer === "Ariel") arielPeriod += amt;
+          if (m.payer === "Gabriela") gabrielaPeriod += amt;
+        }
+      });
+
+      const totalPeriod = arielPeriod + gabrielaPeriod;
+      const halfPeriod = totalPeriod / 2;
+
+      document.getElementById("stat-ariel-paid").textContent = formatCurrency(arielPeriod);
+      document.getElementById("stat-ariel-share").textContent = `Le corresponde: ${formatCurrency(halfPeriod)}`;
+
+      document.getElementById("stat-gabriela-paid").textContent = formatCurrency(gabrielaPeriod);
+      document.getElementById("stat-gabriela-share").textContent = `Le corresponde: ${formatCurrency(halfPeriod)}`;
+
+      document.getElementById("stat-total-expenses").textContent = formatCurrency(totalPeriod);
+      document.getElementById("stat-half-each").textContent = `Mitad cada uno: ${formatCurrency(halfPeriod)}`;
+    }
+
+    // =========================================================================
+    // 8. RENDERIZADO DE LISTADOS E HISTÓRICO
+    // =========================================================================
+    function sortMovementsDesc(list) {
+      return [...list].sort((a, b) => {
+        if (a.date !== b.date) return (b.date || "").localeCompare(a.date || "");
+        return (b.id || "").localeCompare(a.id || "");
+      });
+    }
+
+    function renderRecentMovements() {
+      const container = document.getElementById("recent-list");
+      const sorted = sortMovementsDesc(getFilteredByPeriod()).slice(0, 7);
+
+      if (sorted.length === 0) {
+        container.innerHTML = `
+          <div class="py-12 text-center text-slate-400 text-sm">
+            No hay movimientos registrados en este período.
+          </div>`;
+        return;
+      }
+
+      container.innerHTML = sorted
+        .map((mov) => {
+          const isSettlement = mov.type === "settlement";
+          const badgeClass = isSettlement
+            ? "bg-emerald-100 text-emerald-700"
+            : mov.payer === "Ariel"
+            ? "bg-sky-100 text-sky-700"
+            : "bg-fuchsia-100 text-fuchsia-700";
+
+          return `
+            <div class="py-3.5 flex items-center justify-between gap-3">
+              <div class="min-w-0 flex-1">
+                <div class="flex items-center gap-2 flex-wrap">
+                  <span class="px-2 py-0.5 rounded-md text-[11px] font-bold ${badgeClass}">
+                    ${isSettlement ? "Cancelación" : mov.payer}
+                  </span>
+                  <span class="text-xs font-semibold text-slate-500">
+                    ${isSettlement ? "Saldar cuentas" : `${mov.category} • ${mov.item}`}
+                  </span>
+                  <span class="text-[11px] text-slate-400">${formatDateAR(mov.date)}</span>
+                </div>
+                <p class="text-sm font-semibold text-slate-800 truncate mt-1">${mov.description}</p>
+              </div>
+              <div class="text-right shrink-0">
+                <div class="text-sm font-extrabold ${isSettlement ? "text-emerald-600" : "text-slate-900"}">
+                  ${formatCurrency(mov.amount)}
+                </div>
+              </div>
+            </div>`;
+        })
+        .join("");
+    }
+
+    function renderHistoryTable() {
+      const tbody = document.getElementById("history-table-body");
+      const searchVal = document.getElementById("filter-search").value.trim().toLowerCase();
+      const payerVal = document.getElementById("filter-payer").value;
+      const catVal = document.getElementById("filter-category").value;
+      const itemVal = document.getElementById("filter-item").value;
+
+      let filtered = sortMovementsDesc(getFilteredByPeriod());
+
+      if (payerVal !== "ALL") {
+        filtered = filtered.filter((m) => m.payer === payerVal);
+      }
+      if (catVal === "CANCELACION") {
+        filtered = filtered.filter((m) => m.type === "settlement");
+      } else if (catVal !== "ALL") {
+        filtered = filtered.filter((m) => m.type !== "settlement" && m.category === catVal);
+      }
+      if (itemVal !== "ALL") {
+        filtered = filtered.filter((m) => m.item === itemVal);
+      }
+      if (searchVal) {
+        filtered = filtered.filter(
+          (m) =>
+            (m.description || "").toLowerCase().includes(searchVal) ||
+            (m.item || "").toLowerCase().includes(searchVal) ||
+            (m.category || "").toLowerCase().includes(searchVal)
+        );
+      }
+
+      document.getElementById("history-count-badge").textContent = expenses.length;
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="6" class="py-10 text-center text-slate-400 text-sm">
+              No se encontraron movimientos con los filtros seleccionados.
+            </td>
+          </tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtered
+        .map((mov) => {
+          const isSettlement = mov.type === "settlement";
+          const payerBadge =
+            mov.payer === "Ariel"
+              ? "bg-sky-100 text-sky-700"
+              : "bg-fuchsia-100 text-fuchsia-700";
+
+          return `
+            <tr class="hover:bg-slate-50/80 transition ${isSettlement ? "bg-emerald-50/40" : ""}">
+              <td class="py-3 px-3 text-xs font-medium text-slate-600 whitespace-nowrap">${formatDateAR(mov.date)}</td>
+              <td class="py-3 px-3 whitespace-nowrap">
+                <span class="px-2.5 py-1 rounded-lg text-xs font-bold ${payerBadge}">${mov.payer}</span>
+              </td>
+              <td class="py-3 px-3">
+                ${
+                  isSettlement
+                    ? `<span class="inline-flex items-center px-2.5 py-0.5 rounded-md text-xs font-bold bg-emerald-100 text-emerald-800">Cancelación de Saldo</span>`
+                    : `<div class="text-xs font-bold text-slate-800">${mov.category}</div>
+                       <div class="text-xs text-slate-500">${mov.item}</div>`
+                }
+              </td>
+              <td class="py-3 px-3 text-sm font-medium text-slate-800">${mov.description}</td>
+              <td class="py-3 px-3 text-right font-extrabold whitespace-nowrap ${isSettlement ? "text-emerald-600" : "text-slate-900"}">
+                ${formatCurrency(mov.amount)}
+              </td>
+              <td class="py-3 px-3 text-right whitespace-nowrap">
+                <div class="inline-flex items-center gap-1">
+                  <button data-edit-id="${mov.id}" title="Editar" class="p-1.5 rounded-lg text-slate-400 hover:text-indigo-600 hover:bg-indigo-50 transition">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
+                  </button>
+                  <button data-delete-id="${mov.id}" title="Eliminar" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+                  </button>
+                </div>
+              </td>
+            </tr>`;
+        })
+        .join("");
+
+      tbody.querySelectorAll("[data-edit-id]").forEach((btn) => {
+        btn.addEventListener("click", () => openEditModal(btn.dataset.editId));
+      });
+      tbody.querySelectorAll("[data-delete-id]").forEach((btn) => {
+        btn.addEventListener("click", () => handleDeleteMovement(btn.dataset.deleteId));
+      });
+    }
+
+    // =========================================================================
+    // 9. GRÁFICOS DE TORTA Y BARRAS + TABLA PORCENTUAL
+    // =========================================================================
+    function renderChartsAndBreakdown() {
+      const catFilter = document.getElementById("chart-category-subfilter").value;
+      let realExpenses = getFilteredByPeriod().filter((m) => m.type !== "settlement");
+
+      if (catFilter !== "ALL") {
+        realExpenses = realExpenses.filter((m) => m.category === catFilter);
+      }
+
+      const grandTotal = realExpenses.reduce((acc, m) => acc + (Number(m.amount) || 0), 0);
+      document.getElementById("breakdown-total-badge").textContent = `Total analizado: ${formatCurrency(grandTotal)}`;
+
+      const groupedMap = new Map();
+      realExpenses.forEach((m) => {
+        const key = chartGrouping === "category" ? m.category : `${m.item} (${m.category})`;
+        groupedMap.set(key, (groupedMap.get(key) || 0) + (Number(m.amount) || 0));
+      });
+
+      const sortedEntries = Array.from(groupedMap.entries()).sort((a, b) => b[1] - a[1]);
+      const labels = sortedEntries.map(([k]) => k);
+      const values = sortedEntries.map(([, v]) => v);
+      const colors = labels.map((lbl, idx) =>
+        chartGrouping === "category" && CATEGORY_COLORS[lbl]
+          ? CATEGORY_COLORS[lbl]
+          : PALETTE[idx % PALETTE.length]
+      );
+
+      // Gráfico de Torta
+      const pieCtx = document.getElementById("pie-chart").getContext("2d");
+      if (pieChartInstance) pieChartInstance.destroy();
+      pieChartInstance = new Chart(pieCtx, {
+        type: "pie",
+        data: {
+          labels: labels.length ? labels : ["Sin gastos en este período"],
+          datasets: [
+            {
+              data: values.length ? values : [1],
+              backgroundColor: values.length ? colors : ["#e2e8f0"],
+              borderWidth: 2,
+              borderColor: "#ffffff"
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: {
+              position: "bottom",
+              labels: { boxWidth: 12, font: { size: 11, family: "Inter" } }
+            },
+            tooltip: {
+              callbacks: {
+                label: (ctx) => {
+                  if (!values.length) return " Sin datos";
+                  const val = ctx.parsed;
+                  const pct = grandTotal > 0 ? ((val / grandTotal) * 100).toFixed(1) : "0.0";
+                  return ` ${ctx.label}: ${formatCurrency(val)} (${pct}%)`;
+                }
+              }
+            }
+          }
+        }
+      });
+
+      // Gráfico de Barras
+      const barCtx = document.getElementById("bar-chart").getContext("2d");
+      if (barChartInstance) barChartInstance.destroy();
+      barChartInstance = new Chart(barCtx, {
+        type: "bar",
+        data: {
+          labels: labels.length ? labels : ["Sin datos"],
+          datasets: [
+            {
+              label: "Gasto ($)",
+              data: values.length ? values : [0],
+              backgroundColor: values.length ? colors : ["#cbd5e1"],
+              borderRadius: 8,
+              maxBarThickness: 44
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              callbacks: {
+                label: (ctx) => {
+                  const val = ctx.parsed.y;
+                  const pct = grandTotal > 0 ? ((val / grandTotal) * 100).toFixed(1) : "0.0";
+                  return ` ${formatCurrency(val)} (${pct}% del total)`;
+                }
+              }
+            }
+          },
+          scales: {
+            y: {
+              beginAtZero: true,
+              grid: { color: "#f1f5f9" },
+              ticks: {
+                font: { size: 11, family: "Inter" },
+                callback: (value) => "$" + value.toLocaleString("es-AR")
+              }
+            },
+            x: {
+              grid: { display: false },
+              ticks: { font: { size: 11, family: "Inter" } }
+            }
+          }
+        }
+      });
+
+      // Tabla detallada por ítem y porcentaje sobre el total
+      const itemMap = new Map();
+      realExpenses.forEach((m) => {
+        const key = `${m.category}|||${m.item}`;
+        const prev = itemMap.get(key) || { category: m.category, item: m.item, count: 0, total: 0 };
+        prev.count += 1;
+        prev.total += Number(m.amount) || 0;
+        itemMap.set(key, prev);
+      });
+
+      const itemRows = Array.from(itemMap.values()).sort((a, b) => b.total - a.total);
+      const tbody = document.getElementById("breakdown-table-body");
+
+      if (itemRows.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="6" class="py-8 text-center text-slate-400 text-sm">
+              No hay gastos registrados para analizar en este filtro.
+            </td>
+          </tr>`;
+        return;
+      }
+
+      tbody.innerHTML = itemRows
+        .map((row) => {
+          const pct = grandTotal > 0 ? (row.total / grandTotal) * 100 : 0;
+          const color = CATEGORY_COLORS[row.category] || "#4f46e5";
+          return `
+            <tr class="hover:bg-slate-50">
+              <td class="py-3 px-3 font-semibold text-slate-700">
+                <span class="inline-block w-2.5 h-2.5 rounded-full mr-2" style="background:${color}"></span>
+                ${row.category}
+              </td>
+              <td class="py-3 px-3 text-slate-800 font-medium">${row.item}</td>
+              <td class="py-3 px-3 text-center text-xs text-slate-500 font-semibold">${row.count}</td>
+              <td class="py-3 px-3 text-right font-bold text-slate-900">${formatCurrency(row.total)}</td>
+              <td class="py-3 px-3 text-right font-extrabold text-indigo-700">${pct.toFixed(1)}%</td>
+              <td class="py-3 px-3 hidden sm:table-cell">
+                <div class="w-full bg-slate-100 rounded-full h-2 overflow-hidden">
+                  <div class="h-2 rounded-full" style="width:${Math.min(pct, 100)}%; background:${color}"></div>
+                </div>
+              </td>
+            </tr>`;
+        })
+        .join("");
+    }
+
+    function refreshAllViews() {
+      updatePeriodOptions();
+      updateBalanceUI();
+      updatePeriodSummaryCards();
+      renderRecentMovements();
+      renderHistoryTable();
+      renderChartsAndBreakdown();
+    }
+
+    // =========================================================================
+    // 10. EVENTOS DE FORMULARIOS, SALDAR CUENTAS, EDICIÓN Y EXPORTACIÓN
+    // =========================================================================
+    document.getElementById("expense-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const payer = document.querySelector('input[name="payer"]:checked').value;
+      const category = document.getElementById("input-category").value;
+      const item = document.getElementById("input-item").value;
+      const description = document.getElementById("input-description").value.trim();
+      const date = document.getElementById("input-date").value;
+      const amount = parseFloat(document.getElementById("input-amount").value);
+
+      if (!description || !date || isNaN(amount) || amount <= 0) {
+        showToast("Completá todos los campos con un importe válido.", "error");
+        return;
+      }
+
+      try {
+        await createRecord({
+          type: "expense",
+          payer,
+          category,
+          item,
+          description,
+          date,
+          amount: Math.round(amount * 100) / 100
+        });
+        document.getElementById("input-description").value = "";
+        document.getElementById("input-amount").value = "";
+        showToast(`Gasto de ${formatCurrency(amount)} cargado a nombre de ${payer}.`);
+      } catch (err) {
+        console.error(err);
+        showToast("No se pudo guardar el gasto.", "error");
+      }
+    });
+
+    document.getElementById("settle-account-btn").addEventListener("click", async () => {
+      const { netArielOwes } = calculateNetBalance();
+      if (Math.abs(netArielOwes) < 0.01) return;
+
+      const debtor = netArielOwes > 0 ? "Ariel" : "Gabriela";
+      const creditor = netArielOwes > 0 ? "Gabriela" : "Ariel";
+      const amountToSettle = Math.round(Math.abs(netArielOwes) * 100) / 100;
+      const settlementLabel = `Cancelación de ${debtor} a ${creditor}`;
+
+      const confirmed = await showConfirm({
+        title: "Saldar Cuentas en Cero",
+        message: `Se registrará el movimiento "${settlementLabel}" por ${formatCurrency(amountToSettle)} con fecha de hoy. Esto dejará el saldo entre ambos en $0 manteniendo todo el histórico intacto.`,
+        okText: `Registrar ${settlementLabel}`
+      });
+
+      if (!confirmed) return;
+
+      try {
+        await createRecord({
+          type: "settlement",
+          payer: debtor,
+          category: "Cancelación",
+          item: settlementLabel,
+          description: settlementLabel,
+          date: getTodayISO(),
+          amount: amountToSettle
+        });
+        showToast(`¡Cuentas saldadas! Se registró: ${settlementLabel}.`);
+      } catch (err) {
+        console.error(err);
+        showToast("Error al registrar la cancelación.", "error");
+      }
+    });
+
+    function openEditModal(id) {
+      const mov = expenses.find((m) => m.id === id);
+      if (!mov) return;
+
+      document.getElementById("edit-id").value = mov.id;
+      document.getElementById("edit-payer").value = mov.payer;
+      document.getElementById("edit-date").value = mov.date;
+      document.getElementById("edit-description").value = mov.description;
+      document.getElementById("edit-amount").value = mov.amount;
+
+      const catGroup = document.getElementById("edit-cat-group");
+      if (mov.type === "settlement") {
+        catGroup.classList.add("hidden");
+      } else {
+        catGroup.classList.remove("hidden");
+        const editCat = document.getElementById("edit-category");
+        const editItem = document.getElementById("edit-item");
+        editCat.value = mov.category;
+        populateItemSelect(editItem, mov.category);
+        editItem.value = mov.item;
+      }
+
+      const modal = document.getElementById("edit-modal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    }
+
+    function closeEditModal() {
+      const modal = document.getElementById("edit-modal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    }
+
+    document.getElementById("close-edit-modal").addEventListener("click", closeEditModal);
+    document.getElementById("cancel-edit-btn").addEventListener("click", closeEditModal);
+
+    document.getElementById("edit-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const id = document.getElementById("edit-id").value;
+      const mov = expenses.find((m) => m.id === id);
+      if (!mov) return;
+
+      const payer = document.getElementById("edit-payer").value;
+      const date = document.getElementById("edit-date").value;
+      const description = document.getElementById("edit-description").value.trim();
+      const amount = parseFloat(document.getElementById("edit-amount").value);
+
+      if (!description || !date || isNaN(amount) || amount <= 0) {
+        showToast("Verificá los datos ingresados.", "error");
+        return;
+      }
+
+      const updates = {
+        payer,
+        date,
+        description,
+        amount: Math.round(amount * 100) / 100
+      };
+
+      if (mov.type !== "settlement") {
+        updates.category = document.getElementById("edit-category").value;
+        updates.item = document.getElementById("edit-item").value;
+      }
+
+      try {
+        await updateRecord(id, updates);
+        closeEditModal();
+        showToast("Movimiento actualizado correctamente.");
+      } catch (err) {
+        console.error(err);
+        showToast("Error al actualizar el registro.", "error");
+      }
+    });
+
+    async function handleDeleteMovement(id) {
+      const mov = expenses.find((m) => m.id === id);
+      if (!mov) return;
+
+      const confirmed = await showConfirm({
+        title: "Eliminar registro",
+        message: `¿Querés eliminar "${mov.description}" por ${formatCurrency(mov.amount)}? El saldo se recalculará automáticamente.`,
+        okText: "Eliminar",
+        isDanger: true
+      });
+
+      if (!confirmed) return;
+
+      try {
+        await deleteRecord(id);
+        showToast("Registro eliminado.");
+      } catch (err) {
+        console.error(err);
+        showToast("No se pudo eliminar el registro.", "error");
+      }
+    }
+
+    document.getElementById("export-csv-btn").addEventListener("click", () => {
+      const rows = sortMovementsDesc(getFilteredByPeriod());
+      if (rows.length === 0) {
+        showToast("No hay datos para exportar en este período.", "info");
+        return;
+      }
+
+      const headers = ["Fecha", "Tipo", "Pago", "Categoria", "Item", "Descripcion", "Importe"];
+      const csvLines = [
+        headers.join(";"),
+        ...rows.map((r) =>
+          [
+            formatDateAR(r.date),
+            r.type === "settlement" ? "Cancelacion" : "Gasto",
+            r.payer,
+            `"${(r.category || "").replace(/"/g, '""')}"`,
+            `"${(r.item || "").replace(/"/g, '""')}"`,
+            `"${(r.description || "").replace(/"/g, '""')}"`,
+            String(r.amount).replace(".", ",")
+          ].join(";")
+        )
+      ];
+
+      const blob = new Blob(["\uFEFF" + csvLines.join("\n")], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `gastos_hogar_${document.getElementById("period-filter").value}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast("Archivo CSV descargado.");
+    });
+
+    // =========================================================================
+    // 11. NAVEGACIÓN POR PESTAÑAS Y FILTROS
+    // =========================================================================
+    function switchTab(tabId) {
+      document.querySelectorAll(".tab-btn").forEach((btn) => {
+        if (btn.dataset.tab === tabId) {
+          btn.className = "tab-btn flex-1 sm:flex-initial px-4 py-2 rounded-lg text-sm font-semibold bg-white text-slate-900 shadow-sm transition";
+        } else {
+          btn.className = "tab-btn flex-1 sm:flex-initial px-4 py-2 rounded-lg text-sm font-semibold text-slate-600 hover:text-slate-900 transition";
+        }
+      });
+
+      document.querySelectorAll(".tab-panel").forEach((panel) => {
+        panel.classList.toggle("hidden", panel.id !== tabId);
+      });
+
+      if (tabId === "tab-graficos") {
+        renderChartsAndBreakdown();
+      }
+    }
+
+    document.querySelectorAll(".tab-btn").forEach((btn) => {
+      btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+    });
+
+    document.getElementById("go-to-history-btn").addEventListener("click", () => {
+      switchTab("tab-historico");
+    });
+
+    document.querySelectorAll(".chart-group-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        chartGrouping = btn.dataset.group;
+        document.querySelectorAll(".chart-group-btn").forEach((b) => {
+          b.className =
+            b.dataset.group === chartGrouping
+              ? "chart-group-btn px-3.5 py-1.5 rounded-lg text-xs font-bold bg-white text-indigo-700 shadow-sm transition"
+              : "chart-group-btn px-3.5 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition";
+        });
+        renderChartsAndBreakdown();
+      });
+    });
+
+    document.getElementById("period-filter").addEventListener("change", () => {
+      updatePeriodSummaryCards();
+      renderRecentMovements();
+      renderHistoryTable();
+      renderChartsAndBreakdown();
+    });
+
+    document.getElementById("filter-search").addEventListener("input", renderHistoryTable);
+    document.getElementById("filter-payer").addEventListener("change", renderHistoryTable);
+    document.getElementById("filter-item").addEventListener("change", renderHistoryTable);
+
+    const setupModal = document.getElementById("setup-modal");
+    const openSetup = () => {
+      setupModal.classList.remove("hidden");
+      setupModal.classList.add("flex");
+    };
+    const closeSetup = () => {
+      setupModal.classList.add("hidden");
+      setupModal.classList.remove("flex");
+    };
+    document.getElementById("open-setup-from-login").addEventListener("click", openSetup);
+    document.getElementById("open-setup-header").addEventListener("click", openSetup);
+    document.getElementById("close-setup-modal").addEventListener("click", closeSetup);
+    document.getElementById("ok-setup-modal").addEventListener("click", closeSetup);
+
+    // =========================================================================
+    // 12. CONTROL DE ACCESO EXCLUSIVO (ARIEL & GABRIELA)
+    // =========================================================================
+    function enterApp(userObj) {
+      currentUser = userObj;
+      document.getElementById("auth-screen").classList.add("hidden");
+      document.getElementById("app-screen").classList.remove("hidden");
+      document.getElementById("current-user-label").textContent = userObj.name;
+
+      const dot = document.getElementById("current-user-dot");
+      dot.className =
+        userObj.name === "Ariel"
+          ? "w-2.5 h-2.5 rounded-full bg-sky-500"
+          : "w-2.5 h-2.5 rounded-full bg-fuchsia-500";
+
+      const radio = document.querySelector(`input[name="payer"][value="${userObj.name}"]`);
+      if (radio) radio.checked = true;
+
+      const badge = document.getElementById("connection-badge");
+      if (useFirebase) {
+        badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> Nube Privada Activa`;
+      } else {
+        badge.className = "hidden sm:inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-50 text-amber-700 border border-amber-200";
+        badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span> Modo Prueba Local`;
+      }
+
+      startDataSync();
+    }
+
+    function exitApp() {
+      if (unsubscribeSnapshot) {
+        unsubscribeSnapshot();
+        unsubscribeSnapshot = null;
+      }
+      currentUser = null;
+      document.getElementById("app-screen").classList.add("hidden");
+      document.getElementById("auth-screen").classList.remove("hidden");
+    }
+
+    function inferPersonNameFromEmail(email) {
+      const lower = (email || "").toLowerCase();
+      if (lower.includes("gabriela") || lower === ALLOWED_EMAILS[1]?.toLowerCase()) {
+        return "Gabriela";
+      }
+      return "Ariel";
+    }
+
+    document.getElementById("google-login-btn").addEventListener("click", async () => {
+      const errorBox = document.getElementById("auth-error-box");
+      errorBox.classList.add("hidden");
+
+      if (!useFirebase || !auth) {
+        errorBox.textContent =
+          "Todavía no se cargó la configuración de Firebase en index.html.";
+        errorBox.classList.remove("hidden");
+        return;
+      }
+
+      try {
+        const provider = new GoogleAuthProvider();
+        const result = await signInWithPopup(auth, provider);
+        const email = (result.user.email || "").toLowerCase();
+        const normalizedAllowed = ALLOWED_EMAILS.map((e) => e.trim().toLowerCase());
+
+        if (!normalizedAllowed.includes(email)) {
+          await signOut(auth);
+          errorBox.innerHTML = `<strong>Acceso denegado:</strong> El correo <code>${email}</code> no está autorizado. Esta aplicación es de uso privado exclusivo para Ariel y Gabriela.`;
+          errorBox.classList.remove("hidden");
+          return;
+        }
+
+        enterApp({
+          name: inferPersonNameFromEmail(email),
+          email,
+          mode: "firebase"
+        });
+      } catch (err) {
+        console.error(err);
+        errorBox.textContent = "No se pudo completar el inicio de sesión con Google. Verificá que el dominio eaalessandria-bit.github.io esté autorizado en Firebase.";
+        errorBox.classList.remove("hidden");
+      }
+    });
+
+    document.querySelectorAll(".demo-login-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const who = btn.dataset.demoUser;
+        enterApp({
+          name: who,
+          email: `${who.toLowerCase()}@local`,
+          mode: "demo"
+        });
+      });
+    });
+
+    document.getElementById("logout-btn").addEventListener("click", async () => {
+      if (useFirebase && auth && auth.currentUser) {
+        await signOut(auth);
+      }
+      exitApp();
+    });
+
+    if (useFirebase && auth) {
+      onAuthStateChanged(auth, async (user) => {
+        if (user) {
+          const email = (user.email || "").toLowerCase();
+          const normalizedAllowed = ALLOWED_EMAILS.map((e) => e.trim().toLowerCase());
+          if (normalizedAllowed.includes(email)) {
+            enterApp({
+              name: inferPersonNameFromEmail(email),
+              email,
+              mode: "firebase"
+            });
+          } else {
+            await signOut(auth);
+          }
+        }
+      });
+    }
+
+    initSelectors();
+  </script>
+</body>
+</html>
